@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { CartProvider } from '@/context/cart-context';
+import { FavoritesProvider } from '@/context/favorites-context';
+import { OrdersProvider } from '@/context/orders-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,12 +18,24 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <CartProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="restaurant/[id]" options={{ title: '', headerBackTitle: 'Back' }} />
-        </Stack>
-      </CartProvider>
+      <FavoritesProvider>
+        <OrdersProvider>
+          <CartProvider>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="restaurant/[id]"
+                options={{ title: '', headerBackTitle: 'Back' }}
+              />
+              <Stack.Screen name="orders" options={{ title: 'Orders', headerBackTitle: 'Back' }} />
+              <Stack.Screen
+                name="order/[id]"
+                options={{ title: 'Order details', headerBackTitle: 'Back' }}
+              />
+            </Stack>
+          </CartProvider>
+        </OrdersProvider>
+      </FavoritesProvider>
     </ThemeProvider>
   );
 }

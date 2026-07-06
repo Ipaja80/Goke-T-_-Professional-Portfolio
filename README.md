@@ -6,11 +6,14 @@ Built with [Expo](https://expo.dev) (SDK 57), [React Native](https://reactnative
 
 ## Features
 
-- **Home** — cuisine categories and featured restaurants, filterable by cuisine
+- **Home** — cuisine categories, featured restaurants and your favorites, filterable by cuisine
 - **Explore** — full-text search across restaurants, cuisines, tags and dishes
-- **Restaurant detail** — menu with popular picks and add-to-cart steppers
-- **Cart** — items grouped by restaurant, per-restaurant delivery fees, order summary and demo checkout
-- **Profile** — account overview and settings menu (mock)
+- **Restaurant detail** — menu with popular picks, add-to-cart steppers and a favorite toggle
+- **Favorites** — heart any restaurant from its card or detail screen; favorites surface on Home
+- **Cart** — items grouped by restaurant, per-restaurant delivery fees, order summary and checkout
+- **Orders** — order history with per-order detail, confirmation screen and one-tap reorder
+- **Profile** — account overview with a live link to order history
+- Cart, favorites and orders persist across app restarts (AsyncStorage)
 - Light and dark mode throughout, driven by the system color scheme
 
 ## Getting started
@@ -34,11 +37,13 @@ src/
   app/                 # expo-router file-based routes
     (tabs)/            # bottom tab screens: Home, Explore, Cart, Profile
     restaurant/[id]    # restaurant detail + menu
+    orders             # order history
+    order/[id]         # order detail / confirmation
   components/          # reusable UI (cards, chips, dish rows, themed primitives)
   constants/theme.ts   # brand colors, fonts, spacing (light + dark)
-  context/             # cart state (React context)
+  context/             # cart, favorites and orders state (React context)
   data/                # mock restaurant & cuisine catalogue
-  hooks/               # color scheme / theme hooks
+  hooks/               # color scheme / theme / persisted-state hooks
 ```
 
 ## Scripts
@@ -50,4 +55,4 @@ src/
 
 ## Status
 
-Early development. Data is a local mock catalogue (`src/data/restaurants.ts`); ordering is a demo flow with no backend yet.
+Early development. Data is a local mock catalogue (`src/data/restaurants.ts`); ordering is a demo flow with no backend yet. Cart, favorites and order history are stored on-device with AsyncStorage.

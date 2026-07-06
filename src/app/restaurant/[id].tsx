@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, Spacing } from '@/constants/theme';
 import { useCart } from '@/context/cart-context';
+import { useFavorites } from '@/context/favorites-context';
 import { cuisineLabel, formatPrice, getRestaurant } from '@/data/restaurants';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -14,6 +16,7 @@ export default function RestaurantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const restaurant = getRestaurant(id ?? '');
   const { items, total } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   if (!restaurant) {
     return (
@@ -32,9 +35,31 @@ export default function RestaurantScreen() {
     .filter((item) => item.restaurantId === restaurant.id)
     .reduce((sum, item) => sum + item.quantity, 0);
 
+  const favorite = isFavorite(restaurant.id);
+
   return (
     <ThemedView style={styles.flex}>
-      <Stack.Screen options={{ title: restaurant.name }} />
+      <Stack.Screen
+        options={{
+          title: restaurant.name,
+          headerRight: () => (
+            <Pressable
+              accessibilityLabel={
+                favorite
+                  ? `Remove ${restaurant.name} from favorites`
+                  : `Add ${restaurant.name} to favorites`
+              }
+              hitSlop={8}
+              onPress={() => toggleFavorite(restaurant.id)}>
+              <Ionicons
+                name={favorite ? 'heart' : 'heart-outline'}
+                size={24}
+                color={favorite ? theme.tint : theme.textSecondary}
+              />
+            </Pressable>
+          ),
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.hero, { backgroundColor: theme.tintSoft }]}>
           <ThemedText style={styles.heroEmoji}>{restaurant.emoji}</ThemedText>
@@ -77,7 +102,8 @@ export default function RestaurantScreen() {
       {cartCountHere > 0 ? (
         <View style={[styles.cartBar, { borderColor: theme.border, backgroundColor: theme.background }]}>
           <Link href="/(tabs)/cart" asChild>
-            <Pressable style={[styles.cartButton, { backgroundColor: theme.tint }]}>
+            <Pressable
+              style={StyleSheet.flatten([styles.cartButton, { backgroundColor: theme.tint }])}>
               <ThemedText type="smallBold" style={styles.cartLabel}>
                 View cart · {cartCountHere} item{cartCountHere === 1 ? '' : 's'} ·{' '}
                 {formatPrice(total)}

@@ -1,17 +1,20 @@
-import { Link } from 'expo-router';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useCart } from '@/context/cart-context';
+import { useOrders } from '@/context/orders-context';
 import { formatPrice, getRestaurant } from '@/data/restaurants';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function CartScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const { items, addItem, removeItem, clearCart, subtotal, deliveryFee, total } = useCart();
+  const { placeOrder: recordOrder } = useOrders();
 
   const byRestaurant = [...new Set(items.map((item) => item.restaurantId))].map((id) => ({
     restaurant: getRestaurant(id),
@@ -19,14 +22,9 @@ export default function CartScreen() {
   }));
 
   const placeOrder = () => {
-    const message = `Your order of ${formatPrice(total)} is on its way. (Demo — no real order was placed.)`;
-    if (Platform.OS === 'web') {
-      // eslint-disable-next-line no-alert
-      window.alert(message);
-    } else {
-      Alert.alert('Order placed 🎉', message);
-    }
+    const order = recordOrder(items, subtotal, deliveryFee, total);
     clearCart();
+    router.push({ pathname: '/order/[id]', params: { id: order.id, placed: '1' } });
   };
 
   return (
@@ -54,7 +52,11 @@ export default function CartScreen() {
                 Explore the world&apos;s kitchens and add something delicious.
               </ThemedText>
               <Link href="/explore" asChild>
-                <Pressable style={[styles.primaryButton, { backgroundColor: theme.tint }]}>
+                <Pressable
+                  style={StyleSheet.flatten([
+                    styles.primaryButton,
+                    { backgroundColor: theme.tint },
+                  ])}>
                   <ThemedText type="smallBold" style={styles.primaryLabel}>
                     Browse restaurants
                   </ThemedText>

@@ -1,13 +1,16 @@
-import { StyleSheet, View } from 'react-native';
+import { Link, type Href } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useOrders } from '@/context/orders-context';
 import { useTheme } from '@/hooks/use-theme';
 
-const MENU_ITEMS = [
-  { emoji: '📦', label: 'Orders', detail: 'Track and reorder past meals' },
+type MenuItem = { emoji: string; label: string; detail: string; href?: Href };
+
+const MENU_ITEMS: MenuItem[] = [
   { emoji: '💳', label: 'Payment methods', detail: 'Cards and wallets' },
   { emoji: '📍', label: 'Addresses', detail: 'Home, work and more' },
   { emoji: '🎁', label: 'Rewards', detail: 'Bites points and vouchers' },
@@ -16,6 +19,20 @@ const MENU_ITEMS = [
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const { orders } = useOrders();
+
+  const menuItems: MenuItem[] = [
+    {
+      emoji: '📦',
+      label: 'Orders',
+      detail:
+        orders.length === 0
+          ? 'Track and reorder past meals'
+          : `${orders.length} past order${orders.length === 1 ? '' : 's'} · tap to reorder`,
+      href: '/orders',
+    },
+    ...MENU_ITEMS,
+  ];
 
   return (
     <ThemedView style={styles.flex}>
@@ -47,25 +64,42 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.menu}>
-            {MENU_ITEMS.map((item) => (
-              <View
-                key={item.label}
-                style={[
-                  styles.menuRow,
-                  { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-                ]}>
-                <ThemedText style={styles.menuEmoji}>{item.emoji}</ThemedText>
+            {menuItems.map((item) => {
+              const row = (
                 <View style={styles.menuText}>
                   <ThemedText type="smallBold">{item.label}</ThemedText>
                   <ThemedText type="small" themeColor="textSecondary">
                     {item.detail}
                   </ThemedText>
                 </View>
-                <ThemedText type="small" themeColor="textSecondary">
-                  ›
-                </ThemedText>
-              </View>
-            ))}
+              );
+              const rowStyle = [
+                styles.menuRow,
+                { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+              ];
+              if (item.href) {
+                return (
+                  <Link key={item.label} href={item.href} asChild>
+                    <Pressable style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}>
+                      <ThemedText style={styles.menuEmoji}>{item.emoji}</ThemedText>
+                      {row}
+                      <ThemedText type="small" themeColor="textSecondary">
+                        ›
+                      </ThemedText>
+                    </Pressable>
+                  </Link>
+                );
+              }
+              return (
+                <View key={item.label} style={rowStyle}>
+                  <ThemedText style={styles.menuEmoji}>{item.emoji}</ThemedText>
+                  {row}
+                  <ThemedText type="small" themeColor="textSecondary">
+                    ›
+                  </ThemedText>
+                </View>
+              );
+            })}
           </View>
 
           <ThemedText type="small" themeColor="textSecondary" style={styles.version}>
@@ -126,6 +160,9 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
+  },
+  pressed: {
+    opacity: 0.8,
   },
   menuEmoji: {
     fontSize: 20,

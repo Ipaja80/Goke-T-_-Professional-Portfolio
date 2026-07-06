@@ -8,11 +8,13 @@ import { RestaurantCard } from '@/components/restaurant-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useFavorites } from '@/context/favorites-context';
 import { CUISINES, RESTAURANTS } from '@/data/restaurants';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const { favorites } = useFavorites();
   const [selectedCuisine, setSelectedCuisine] = useState<string | null>(null);
 
   const featured = useMemo(() => {
@@ -21,6 +23,14 @@ export default function HomeScreen() {
       : RESTAURANTS;
     return [...pool].sort((a, b) => b.rating - a.rating);
   }, [selectedCuisine]);
+
+  const favoriteRestaurants = useMemo(
+    () =>
+      favorites
+        .map((id) => RESTAURANTS.find((r) => r.id === id))
+        .filter((r): r is (typeof RESTAURANTS)[number] => r !== undefined),
+    [favorites]
+  );
 
   return (
     <ThemedView style={styles.flex}>
@@ -41,10 +51,10 @@ export default function HomeScreen() {
 
           <Link href="/explore" asChild>
             <Pressable
-              style={[
+              style={StyleSheet.flatten([
                 styles.searchBar,
                 { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-              ]}>
+              ])}>
               <ThemedText type="small" themeColor="textSecondary">
                 🔍 Search cuisines, restaurants, dishes…
               </ThemedText>
@@ -67,6 +77,19 @@ export default function HomeScreen() {
               />
             ))}
           </ScrollView>
+
+          {!selectedCuisine && favoriteRestaurants.length > 0 ? (
+            <>
+              <ThemedText type="smallBold" style={styles.sectionTitle}>
+                Your favorites ❤️
+              </ThemedText>
+              <View style={styles.cards}>
+                {favoriteRestaurants.map((restaurant) => (
+                  <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                ))}
+              </View>
+            </>
+          ) : null}
 
           <ThemedText type="smallBold" style={styles.sectionTitle}>
             {selectedCuisine ? 'Top picks for you' : 'Featured restaurants'}
