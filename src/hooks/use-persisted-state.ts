@@ -4,14 +4,16 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 /**
  * Like useState, but hydrates from AsyncStorage on mount and writes back on
  * every change after hydration. Storage failures are non-fatal — the state
- * simply behaves as in-memory state.
+ * simply behaves as in-memory state. The third element flips to true once
+ * hydration has finished (whether or not a stored value was found).
  */
 export function usePersistedState<T>(
   key: string,
   initialValue: T
-): [T, Dispatch<SetStateAction<T>>] {
+): [T, Dispatch<SetStateAction<T>>, boolean] {
   const [value, setValue] = useState<T>(initialValue);
   const hydrated = useRef(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,6 +27,7 @@ export function usePersistedState<T>(
       .finally(() => {
         if (!cancelled) {
           hydrated.current = true;
+          setIsHydrated(true);
         }
       });
     return () => {
@@ -39,5 +42,5 @@ export function usePersistedState<T>(
     AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
   }, [key, value]);
 
-  return [value, setValue];
+  return [value, setValue, isHydrated];
 }

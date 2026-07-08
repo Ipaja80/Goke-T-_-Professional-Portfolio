@@ -7,6 +7,7 @@ Built with [Expo](https://expo.dev) (SDK 57), [React Native](https://reactnative
 ## Features
 
 - **Home** — cuisine categories, featured restaurants and your favorites, filterable by cuisine
+- **Delivery location** — auto-detected from your IP on first launch, precise GPS on request, or set manually; tap the location in the Home header to change it
 - **Explore** — full-text search across restaurants, cuisines, tags and dishes
 - **Restaurant detail** — menu with popular picks, add-to-cart steppers and a favorite toggle
 - **Favorites** — heart any restaurant from its card or detail screen; favorites surface on Home

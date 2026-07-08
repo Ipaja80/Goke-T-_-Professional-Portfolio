@@ -12,7 +12,7 @@ type MenuItem = { emoji: string; label: string; detail: string; href?: Href };
 
 const MENU_ITEMS: MenuItem[] = [
   { emoji: '💳', label: 'Payment methods', detail: 'Cards and wallets' },
-  { emoji: '📍', label: 'Addresses', detail: 'Home, work and more' },
+  { emoji: '📍', label: 'Delivery location', detail: 'GPS, IP or manual', href: '/location' },
   { emoji: '🎁', label: 'Rewards', detail: 'Bites points and vouchers' },
   { emoji: '🛟', label: 'Help & support', detail: 'FAQs and live chat' },
 ];

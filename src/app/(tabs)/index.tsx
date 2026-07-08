@@ -9,12 +9,14 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useFavorites } from '@/context/favorites-context';
+import { useDeliveryLocation } from '@/context/location-context';
 import { CUISINES, RESTAURANTS } from '@/data/restaurants';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { favorites } = useFavorites();
+  const { location, detecting } = useDeliveryLocation();
   const [selectedCuisine, setSelectedCuisine] = useState<string | null>(null);
 
   const featured = useMemo(() => {
@@ -36,14 +38,22 @@ export default function HomeScreen() {
     <ThemedView style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <ThemedText type="small" themeColor="textSecondary">
-              Delivering to
-            </ThemedText>
-            <ThemedText type="smallBold" themeColor="tint" style={styles.location}>
-              📍 Home · Ikeja, Lagos
-            </ThemedText>
-          </View>
+          <Link href="/location" asChild>
+            <Pressable accessibilityLabel="Change delivery location" style={styles.header}>
+              <ThemedText type="small" themeColor="textSecondary">
+                Delivering to
+              </ThemedText>
+              <ThemedText type="smallBold" themeColor="tint" style={styles.location}>
+                📍{' '}
+                {location
+                  ? location.label
+                  : detecting
+                    ? 'Detecting your location…'
+                    : 'Set your location'}{' '}
+                ▾
+              </ThemedText>
+            </Pressable>
+          </Link>
 
           <ThemedText type="subtitle" style={styles.heading}>
             The world on your plate 🌍
