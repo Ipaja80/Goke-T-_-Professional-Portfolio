@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.goket.globalbite",
       "adaptiveIcon": {
         "backgroundColor": "#FFF0E6",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
