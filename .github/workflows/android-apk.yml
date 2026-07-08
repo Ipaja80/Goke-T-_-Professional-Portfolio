@@ -2,6 +2,11 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - claude/globalbite-mobile-app-d73k62
+    paths-ignore:
+      - '**.md'
 
 permissions:
   contents: write
